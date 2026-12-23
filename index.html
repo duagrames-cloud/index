@@ -99,7 +99,7 @@
 
   <script>
     // Substitueix aquesta URL per la del teu servei de Render
-    const API_URL = "https://index-6wpv.onrender.com/";
+    const API_URL = "https://api-neon-64uw.onrender.com/api/elements";
 
     async function carregarPrimerUsuari() {
       const salutacio = document.getElementById("salutacio");
@@ -130,7 +130,7 @@
         const primerUsuari = dades[0];
 
         icona.textContent = "☀️";
-        salutacio.textContent = `Bon dia, ${primerUsuari.nom}!`;
+        salutacio.textContent = `Bon dia, ${primerUsuari.name}!`;
         missatge.textContent = "Que tinguis un dia fantàstic.";
         infoId.textContent = `Usuari ID #${primerUsuari.id}`;
         infoId.style.display = "inline-block";

@@ -20,6 +20,7 @@
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       padding: 20px;
       color: #1f2937;
+      transition: background 0.6s ease;
     }
 
     .targeta {
@@ -48,7 +49,42 @@
     .subtitol {
       font-size: 1rem;
       color: #6b7280;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
+    }
+
+    .selector-grup {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      background-color: #f9fafb;
+      color: #111827;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    select:focus {
+      border-color: #667eea;
+    }
+
+    select:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .badge {
@@ -62,7 +98,7 @@
     }
 
     button {
-      background: #667eea;
+      background: #1f2937;
       color: #ffffff;
       border: none;
       border-radius: 10px;
@@ -70,11 +106,11 @@
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.1s ease;
+      transition: opacity 0.2s ease, transform 0.1s ease;
     }
 
     button:hover {
-      background: #5a67d8;
+      opacity: 0.9;
     }
 
     button:active {
@@ -92,25 +128,70 @@
     <span class="icona" id="icona">☀️</span>
     <h1 id="salutacio">Carregant...</h1>
     <p class="subtitol" id="missatge">Connectant amb el servidor de Render</p>
+
+    <div class="selector-grup">
+      <label for="selector-usuari">Tria un usuari:</label>
+      <select id="selector-usuari" disabled>
+        <option>Carregant usuaris...</option>
+      </select>
+    </div>
+
     <div class="badge" id="info-id" style="display: none;"></div>
     <br />
-    <button onclick="carregarPrimerUsuari()">Actualitzar</button>
+    <button onclick="carregarUsuaris()">Actualitzar llista</button>
   </main>
 
   <script>
-    // Substitueix aquesta URL per la del teu servei de Render
     const API_URL = "https://api-neon-64uw.onrender.com/api/elements";
 
-    async function carregarPrimerUsuari() {
-      const salutacio = document.getElementById("salutacio");
-      const missatge = document.getElementById("missatge");
-      const infoId = document.getElementById("info-id");
-      const icona = document.getElementById("icona");
+    // Paleta de degradats per anar canviant el fons segons l'usuari
+    const FONS = [
+      "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+      "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+      "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+      "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
+      "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
+      "linear-gradient(135deg, #30cfd0 0%, #330867 100%)",
+      "linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)",
+      "linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)"
+    ];
 
+    let llistaUsuaris = [];
+
+    const selector = document.getElementById("selector-usuari");
+    const salutacio = document.getElementById("salutacio");
+    const missatge = document.getElementById("missatge");
+    const infoId = document.getElementById("info-id");
+    const icona = document.getElementById("icona");
+
+    function mostrarUsuari(index) {
+      const usuari = llistaUsuaris[index];
+      if (!usuari) return;
+
+      icona.textContent = "☀️";
+      salutacio.classList.remove("error");
+      salutacio.textContent = `Bon dia, ${usuari.name}!`;
+      missatge.textContent = "Que tinguis un dia fantàstic.";
+      infoId.textContent = `Usuari ID #${usuari.id}`;
+      infoId.style.display = "inline-block";
+
+      // Canvia el fons fent servir la paleta
+      document.body.style.background = FONS[index % FONS.length];
+    }
+
+    // Cada cop que canvia la selecció del desplegable
+    selector.addEventListener("change", (event) => {
+      const indexSeleccionat = Number(event.target.value);
+      mostrarUsuari(indexSeleccionat);
+    });
+
+    async function carregarUsuaris() {
       salutacio.textContent = "Carregant...";
       salutacio.classList.remove("error");
       missatge.textContent = "Connectant amb el servidor de Render...";
       infoId.style.display = "none";
+      selector.disabled = true;
+      selector.innerHTML = "<option>Carregant usuaris...</option>";
 
       try {
         const resposta = await fetch(API_URL);
@@ -124,25 +205,32 @@
           icona.textContent = "📭";
           salutacio.textContent = "Encara no hi ha usuaris";
           missatge.textContent = "Afegeix algun registre a la taula de Neon.";
+          selector.innerHTML = "<option>Cap usuari disponible</option>";
           return;
         }
 
-        const primerUsuari = dades[1];
+        llistaUsuaris = dades;
+        selector.innerHTML = "";
 
-        icona.textContent = "☀️";
-        salutacio.textContent = `Bon dia, ${primerUsuari.name}!`;
-        missatge.textContent = "Que tinguis un dia fantàstic.";
-        infoId.textContent = `Usuari ID #${primerUsuari.id}`;
-        infoId.style.display = "inline-block";
+        dades.forEach((usuari, index) => {
+          const opcio = document.createElement("option");
+          opcio.value = index;
+          opcio.textContent = `${usuari.name} (ID #${usuari.id})`;
+          selector.appendChild(opcio);
+        });
+
+        selector.disabled = false;
+        mostrarUsuari(0);
       } catch (error) {
         icona.textContent = "⚠️";
         salutacio.textContent = "Ups, alguna cosa ha fallat";
         salutacio.classList.add("error");
         missatge.textContent = "No s'ha pogut connectar amb el servidor.";
+        selector.innerHTML = "<option>Error en carregar</option>";
       }
     }
 
-    carregarPrimerUsuari();
+    carregarUsuaris();
   </script>
 </body>
 </html>

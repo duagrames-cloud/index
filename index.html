@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bon dia</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      color: #1f2937;
+    }
+
+    .targeta {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 40px 32px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .icona {
+      font-size: 3.2rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .subtitol {
+      font-size: 1rem;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+
+    button {
+      background: #667eea;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background: #5a67d8;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .error {
+      color: #dc2626;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="targeta">
+    <span class="icona" id="icona">☀️</span>
+    <h1 id="salutacio">Carregant...</h1>
+    <p class="subtitol" id="missatge">Connectant amb el servidor de Render</p>
+    <div class="badge" id="info-id" style="display: none;"></div>
+    <br />
+    <button onclick="carregarPrimerUsuari()">Actualitzar</button>
+  </main>
+
+  <script>
+    // Substitueix aquesta URL per la del teu servei de Render
+    const API_URL = "https://api-neon-64uw.onrender.com/api/elements";
+
+    async function carregarPrimerUsuari() {
+      const salutacio = document.getElementById("salutacio");
+      const missatge = document.getElementById("missatge");
+      const infoId = document.getElementById("info-id");
+      const icona = document.getElementById("icona");
+
+      salutacio.textContent = "Carregant...";
+      salutacio.classList.remove("error");
+      missatge.textContent = "Connectant amb el servidor de Render...";
+      infoId.style.display = "none";
+
+      try {
+        const resposta = await fetch(API_URL);
+        if (!resposta.ok) {
+          throw new Error("El servidor ha respost amb un error");
+        }
+
+        const dades = await resposta.json();
+
+        if (!Array.isArray(dades) || dades.length === 0) {
+          icona.textContent = "📭";
+          salutacio.textContent = "Encara no hi ha usuaris";
+          missatge.textContent = "Afegeix algun registre a la taula de Neon.";
+          return;
+        }
+
+        const primerUsuari = dades[0];
+
+        icona.textContent = "☀️";
+        salutacio.textContent = `Bon dia, ${primerUsuari.nom}!`;
+        missatge.textContent = "Que tinguis un dia fantàstic.";
+        infoId.textContent = `Usuari ID #${primerUsuari.id}`;
+        infoId.style.display = "inline-block";
+      } catch (error) {
+        icona.textContent = "⚠️";
+        salutacio.textContent = "Ups, alguna cosa ha fallat";
+        salutacio.classList.add("error");
+        missatge.textContent = "No s'ha pogut connectar amb el servidor.";
+      }
+    }
+
+    carregarPrimerUsuari();
+  </script>
+</body>
+</html>

@@ -251,8 +251,10 @@
           return;
         }
 
-        // Obtenim la configuració segons el camp "role" (0, 1 o 2)
-        const rolNumero = Number(dades.user.role);
+        // Obtenim el valor enter de la columna "role" (0, 1 o 2)
+        const rolNumero = Number.isNaN(Number(dades.user.role))
+          ? "—"
+          : parseInt(dades.user.role, 10);
         const configRol = ROLS[rolNumero] || { nom: "Usuari", icona: "🎉", classe: "" };
 
         netejarClassesRol();
@@ -260,10 +262,10 @@
           document.body.classList.add(configRol.classe);
         }
 
-        // Login correcte: mostrem la benvinguda
+        // Login correcte: mostrem la benvinguda amb el valor enter de role
         iconaRol.textContent = configRol.icona;
         salutacio.textContent = `Benvingut/da, ${dades.user.name}!`;
-        infoId.textContent = `${configRol.nom} · ID #${dades.user.id}`;
+        infoId.textContent = `${configRol.nom} · Role: ${rolNumero}`;
         vistaLogin.style.display = "none";
         vistaBenvinguda.style.display = "block";
       } catch (error) {
@@ -284,3 +286,4 @@
   </script>
 </body>
 </html>
+```[cite: 6]

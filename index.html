@@ -23,8 +23,17 @@
       transition: background 0.6s ease;
     }
 
-    body.autenticat {
-      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    /* Colors de fons segons el rol */
+    body.rol-0 {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    }
+
+    body.rol-1 {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+
+    body.rol-2 {
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
     }
 
     .targeta {
@@ -128,9 +137,26 @@
       background: #f3f4f6;
       color: #4b5563;
       font-size: 0.85rem;
+      font-weight: 600;
       padding: 6px 14px;
       border-radius: 999px;
       margin-bottom: 20px;
+    }
+
+    /* Colors de l'etiqueta segons el rol */
+    body.rol-0 .badge {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    body.rol-1 .badge {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    body.rol-2 .badge {
+      background: #d1fae5;
+      color: #065f46;
     }
 
     #vista-benvinguda {
@@ -165,7 +191,7 @@
 
     <!-- Vista de Benvinguda -->
     <section id="vista-benvinguda">
-      <span class="icona">🎉</span>
+      <span class="icona" id="icona-rol">🎉</span>
       <h1 id="salutacio">Benvingut!</h1>
       <p class="subtitol">Has iniciat sessió correctament.</p>
       <div class="badge" id="info-id"></div>
@@ -176,6 +202,12 @@
   <script>
     const LOGIN_URL = "https://api-neon-64uw.onrender.com/api/login";
 
+    const ROLS = {
+      0: { nom: "Administrador", icona: "🛡️", classe: "rol-0" },
+      1: { nom: "Professor", icona: "📚", classe: "rol-1" },
+      2: { nom: "Alumne", icona: "🎓", classe: "rol-2" }
+    };
+
     const vistaLogin = document.getElementById("vista-login");
     const vistaBenvinguda = document.getElementById("vista-benvinguda");
     const formulari = document.getElementById("formulari-login");
@@ -184,10 +216,15 @@
     const botoSortir = document.getElementById("boto-sortir");
     const salutacio = document.getElementById("salutacio");
     const infoId = document.getElementById("info-id");
+    const iconaRol = document.getElementById("icona-rol");
 
     function mostrarError(text) {
       missatgeError.textContent = text;
       missatgeError.style.display = "block";
+    }
+
+    function netejarClassesRol() {
+      document.body.classList.remove("rol-0", "rol-1", "rol-2");
     }
 
     formulari.addEventListener("submit", async (event) => {
@@ -214,12 +251,21 @@
           return;
         }
 
+        // Obtenim la configuració segons el camp "role" (0, 1 o 2)
+        const rolNumero = Number(dades.user.role);
+        const configRol = ROLS[rolNumero] || { nom: "Usuari", icona: "🎉", classe: "" };
+
+        netejarClassesRol();
+        if (configRol.classe) {
+          document.body.classList.add(configRol.classe);
+        }
+
         // Login correcte: mostrem la benvinguda
+        iconaRol.textContent = configRol.icona;
         salutacio.textContent = `Benvingut/da, ${dades.user.name}!`;
-        infoId.textContent = `Usuari ID #${dades.user.id}`;
+        infoId.textContent = `${configRol.nom} · ID #${dades.user.id}`;
         vistaLogin.style.display = "none";
         vistaBenvinguda.style.display = "block";
-        document.body.classList.add("autenticat");
       } catch (error) {
         mostrarError("No s'ha pogut connectar amb el servidor.");
       } finally {
@@ -233,7 +279,7 @@
       missatgeError.style.display = "none";
       vistaBenvinguda.style.display = "none";
       vistaLogin.style.display = "block";
-      document.body.classList.remove("autenticat");
+      netejarClassesRol();
     });
   </script>
 </body>
